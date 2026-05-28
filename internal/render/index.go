@@ -32,7 +32,7 @@ func RenderBranchIndex(g *BranchGroup, opts Options) string {
 		GeneratedAt:     rfc3339(last),
 		DocumentKind:    KindBranch,
 		RefreshStrategy: "replace",
-		SourceRefs:      branchIndexRefs(g, opts.RootName),
+		SourceRefs:      branchIndexRefs(g),
 		ManagedRoot:     opts.RootName,
 		Created:         rfc3339(first),
 		Updated:         rfc3339(last),
@@ -138,7 +138,7 @@ func indexTags(g *BranchGroup) []string {
 	return tags
 }
 
-func branchIndexRefs(g *BranchGroup, root string) []string {
+func branchIndexRefs(g *BranchGroup) []string {
 	if g.Branch == "" {
 		return nil
 	}

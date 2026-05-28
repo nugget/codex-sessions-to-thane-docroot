@@ -47,6 +47,12 @@ func TestBlockquote(t *testing.T) {
 	}
 }
 
+func TestOneLineStripsHeadingMarkerAndSpace(t *testing.T) {
+	if got := oneLine("## Title"); got != "Title" {
+		t.Errorf("oneLine heading = %q, want Title", got)
+	}
+}
+
 func TestHumanDuration(t *testing.T) {
 	tests := []struct {
 		d    time.Duration

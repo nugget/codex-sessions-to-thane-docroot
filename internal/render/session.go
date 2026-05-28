@@ -42,7 +42,7 @@ func sessionFrontmatter(p *Placement, opts Options) Frontmatter {
 		GeneratedAt:     rfc3339(s.EndedAt),
 		DocumentKind:    KindSession,
 		RefreshStrategy: "replace",
-		SourceRefs:      sessionSourceRefs(s, opts.RootName),
+		SourceRefs:      sessionSourceRefs(s),
 		ManagedRoot:     opts.RootName,
 		Created:         rfc3339(s.StartedAt),
 		Updated:         rfc3339(s.EndedAt),
@@ -63,7 +63,7 @@ func sessionTags(s *transcript.Session) []string {
 	return tags
 }
 
-func sessionSourceRefs(s *transcript.Session, root string) []string {
+func sessionSourceRefs(s *transcript.Session) []string {
 	refs := []string{"conversation:" + s.ID}
 	for _, br := range s.TouchedBranches() {
 		refs = append(refs, "branch:"+br)
@@ -307,7 +307,7 @@ func rfc3339(t time.Time) string {
 // the text is safe to drop into a heading or inline context.
 func oneLine(s string) string {
 	s = strings.Join(strings.Fields(s), " ")
-	return strings.TrimLeft(s, "#")
+	return strings.TrimSpace(strings.TrimLeft(s, "#"))
 }
 
 func firstSentenceLabel(text string) string {

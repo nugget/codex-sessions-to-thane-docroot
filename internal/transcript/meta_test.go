@@ -1,6 +1,10 @@
 package transcript
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
 
 func TestFirstSentenceDoesNotSplitOnDottedTokens(t *testing.T) {
 	tests := []struct {
@@ -32,6 +36,17 @@ func TestFirstSentenceTruncates(t *testing.T) {
 	}
 	if got[len(got)-3:] != "…" {
 		t.Errorf("expected ellipsis suffix, got %q", got)
+	}
+}
+
+func TestFirstSentenceTruncatesByRune(t *testing.T) {
+	got := firstSentence(strings.Repeat("é", 20), 7)
+	want := strings.Repeat("é", 7) + "…"
+	if got != want {
+		t.Errorf("firstSentence unicode = %q, want %q", got, want)
+	}
+	if !utf8.ValidString(got) {
+		t.Errorf("firstSentence produced invalid UTF-8: %q", got)
 	}
 }
 

@@ -64,28 +64,34 @@ func (s *Session) Synopsis() string {
 // preferring to cut at a sentence boundary.
 func firstSentence(text string, max int) string {
 	text = strings.TrimSpace(strings.Join(strings.Fields(text), " "))
-	if text == "" {
+	if text == "" || max <= 0 {
 		return ""
 	}
 	if end := sentenceBoundary(text, max); end > 0 {
 		return strings.TrimSpace(text[:end])
 	}
-	if len(text) <= max {
+	runes := []rune(text)
+	if len(runes) <= max {
 		return text
 	}
-	cut := text[:max]
-	if sp := strings.LastIndexByte(cut, ' '); sp > max/2 {
+	cut := runes[:max]
+	if sp := lastSpaceRune(cut); sp > max/2 {
 		cut = cut[:sp]
 	}
-	return strings.TrimSpace(cut) + "…"
+	return strings.TrimSpace(string(cut)) + "…"
 }
 
 // sentenceBoundary returns the index just past the first sentence-ending
-// punctuation within max bytes, requiring the punctuation be followed by a
+// punctuation within max runes, requiring the punctuation be followed by a
 // space or end-of-text so that "cytoscape.js" or "app.go" are not split.
 func sentenceBoundary(text string, max int) int {
-	for i := 0; i < len(text) && i <= max; i++ {
-		switch text[i] {
+	seen := 0
+	for i, r := range text {
+		if seen >= max {
+			break
+		}
+		seen++
+		switch r {
 		case '.', '!', '?':
 			if i+1 >= len(text) || text[i+1] == ' ' {
 				return i + 1
@@ -93,4 +99,13 @@ func sentenceBoundary(text string, max int) int {
 		}
 	}
 	return 0
+}
+
+func lastSpaceRune(rs []rune) int {
+	for i := len(rs) - 1; i >= 0; i-- {
+		if rs[i] == ' ' {
+			return i
+		}
+	}
+	return -1
 }
